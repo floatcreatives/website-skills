@@ -45,7 +45,9 @@ for (const page of pages) {
   const robots = html.match(/<meta name="robots" content="([^"]+)"/i)?.[1] ?? '';
   if (!is404 && !/max-image-preview:large/i.test(robots)) fails.push(`${name}: robots meta lacks max-image-preview:large`);
   if (!is404 && !/<link rel="canonical" href="/i.test(html)) fails.push(`${name}: no canonical`);
+  if (is404 && !/\bnoindex\b/i.test(robots)) fails.push(`${name}: 404 must be noindex`);
   if (is404 && /<link rel="canonical" href="/i.test(html)) fails.push(`${name}: 404 must not carry a canonical`);
+  if (is404 && /<script type="application\/ld\+json"/i.test(html)) fails.push(`${name}: 404 must not carry JSON-LD`);
 
   // 3. hreflang must never point at the page itself for another locale.
   const alternates = [...html.matchAll(/<link rel="alternate" href="([^"]+)" hreflang="([^"]+)"/g)];
