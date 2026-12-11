@@ -16,10 +16,10 @@
 
 ## 0. What this file is
 
-> **VERSION: 1.3.2** — bump this number with every change to these rules, and bump the local
+> **VERSION: 1.3.3** — bump this number with every change to these rules, and bump the local
 > agent skill `float-website-skills` (`version:` in its frontmatter) to the same number in the same
-> change. One name, one version: `float-website-skills` v1.3.2 == `BROCHURE-SITE-RULES.md`
-> 1.3.2. The root `VERSION` file carries the same string.
+> change. One name, one version: `float-website-skills` v1.3.3 == `BROCHURE-SITE-RULES.md`
+> 1.3.3. The root `VERSION` file carries the same string.
 
 A portable contract for building **static brochure websites** (Astro + Tailwind CSS v4).
 Target projects: local businesses, restaurants, clinics, shops, villas, studios,
@@ -41,31 +41,29 @@ but the agent should flag the conflict and ask before deviating.
 
 ---
 
-## 0.5 The default kit — blocks, styles, language seam, privacy floor (read before §1)
+## 0.5 Core floor and optional modules (read before §1)
 
-Every Float site ships these, new design or legacy migration. Each one is asked for by name on real
-projects, and each one delivered late costs a correction round instead of a decision. Read this before
-scaffolding: it decides what the build contains, not just how it looks.
+Every site ships the technical, content and access floor below. This list is **not a section checklist**:
+choose blocks only when the visitor task, client brief and verified content support them. The starter is
+scaffolding, not a visual or feature template. An unused component is not a reason to add its section.
 
-### 0.5.1 Blocks
+### 0.5.1 Core invariants and optional blocks
 
-| Block | Spec | Proof before hand-off |
+| Block | Include when | Proof before hand-off |
 |---|---|---|
-| Header with scroll state | §4, §7 | measured at 0 / just-past-threshold / deep scroll |
-| Full-screen mobile menu | §4, §7.7 | open state captured at 390, close control visible, ESC + both scroll roots locked |
-| Hero scrim + open-now status line | §4, §7 | computed open/closed state asserted, not the label |
-| Text and image reveals | §4, §7.10 | every `[data-reveal]` animated after a full scroll, zero stuck |
-| Hover floor on every control | §7.16 | lift + icon nudge, nav underline, card zoom ~3%, focus ring, lightbox fade |
-| Parallax on every full-bleed band | §4, §7.10 | band captured, `scrollWidth - innerWidth === 0` |
-| Gallery / rail with lightbox | §4, §7.5 | counter, arrows, ESC, swipe, focus return |
-| Reviews rail (CSS scroll-snap) | §7.6 | manual swipe keeps the counter in sync |
-| FAQ accordion | §4 | panel height 0 → N px, panel resolved via `aria-controls` |
-| Sticky mobile action bar | §4, §7.7 | `body` reserves the bar height, last line not covered at 390 |
-| Map block | §4 | tiles render, a placeholder hint shows before init |
-| Booking / contact form | §4, §7.13 | both composed URLs readable from `form.dataset.*` |
-| Privacy page + real 404 | §8, §12 | footer link resolves, host serves the 404 |
-| `og:image` 1200×630, favicon, touch icon | §8 | file existence asserted by the SEO gate |
-| SEO, a11y and interaction gates | §8, §9, §10 | green **before** the repo is created |
+| Site shell, navigation, `<main>`, footer and 404 | Every site | Keyboard route, one main landmark; 404 is noindex, with no canonical or JSON-LD |
+| Hero | A marketing page needs a primary message | Client-specific claim, one primary action, image loads and text contrast is measured |
+| Motion, reveals, parallax, sticky action | Only when it improves the visitor task | Reduced-motion and JS-off states stay readable; fixed controls do not cover content |
+| Gallery, carousel or lightbox | Client-owned media and the task benefit from browsing it | Every source loads; controls, focus, ESC and touch work |
+| Reviews or statistics | The client has verifiable source material and it helps a decision | Visible content matches its source; static proof is the default |
+| FAQ | The client can answer recurring visitor questions | Every answer traces to approved source content; no fixed SEO item count |
+| Map | A verified pin and directions materially help the visitor | Map bounds are non-zero, a tile and expected marker render, failure fallback works |
+| Form or booking flow | Direct enquiries are in scope and fields/data flow are approved | Required fields match the brief; composed destination and validation are tested |
+| Privacy or terms page | Owner-approved legal copy exists | No invented consent, retention, cancellation or deposit claims; otherwise omit and record owner input |
+| Metadata, SEO and accessibility | Every indexable route | Unique head, valid visible-data schema, axe and responsive gates pass |
+
+Do not add status badges, review sliders, parallax, sticky CTAs, FAQ filler, or legal pages just because a
+starter has them. See §5 for the section menu and §10 for proof.
 
 ### 0.5.2 Design base — declare these once, before the first section
 
@@ -115,11 +113,12 @@ reflex killer), `.field` (label + input + focus ring + error state).
 - **A recorded Core Web Vitals baseline** — PageSpeed Insights on the deployed URL, mobile, at p75, with
   LCP / INP / CLS pasted into `POST-SETUP.md`. A site with no field numbers is not verified (§9.7).
 
-### 0.5.4 Bilingual-ready from day one
+### 0.5.4 Multilingual sites — only when in scope
 
-Every build ships the seam for a second language even when only one is live. Bilingual is a seasonal
-request that arrives mid-season, and by then it must cost one file, not a rewrite. Full recipe, folder
-layout and the flip-on checklist: `docs/I18N-AND-PRIVACY.md`.
+Ask for target languages in §1. Add a second-language route, dictionary and switcher only when the owner
+confirms the target language, source/translation plan and launch scope. Do not ship empty dictionaries,
+placeholder translations or duplicate routes for a single-language brief. When approved, use the
+structure and flip-on checklist in `docs/I18N-AND-PRIVACY.md`.
 
 - Root is the default language, the second sits at `/<lang>/…`, same slug structure, and `<html lang>`
   comes from the route rather than a constant.
@@ -133,23 +132,22 @@ layout and the flip-on checklist: `docs/I18N-AND-PRIVACY.md`.
 - The second language is written, not translated sentence by sentence; trade and product terms stay
   English, brand names stay as they are.
 
-### 0.5.5 GDPR floor
+### 0.5.5 Privacy and legal copy — source it, never invent it
 
-Default position: the site stores nothing, so it needs no cookie banner. That is true only while
-everything below holds, and it is enforced by a build gate (§0.5.1, `scripts/check-third-party.mjs`), not
-by memory. Clause list, art. 13 sections and operator wording: `docs/I18N-AND-PRIVACY.md` and §12.
+A static implementation does not decide the client's legal obligations. Do not infer consent requirements
+or promise that data is not stored from the absence of a form backend. If the owner supplies or approves a
+privacy/terms policy, verify its named providers against the built site and link it. If no approved copy
+exists, do not create a placeholder page, link, consent sentence, retention period, legal basis, deposit or
+cancellation term. Record the missing owner input in `POST-SETUP.md`; block production where a policy is
+required. A short statement about code behavior (for example, opening a mail or WhatsApp draft) is allowed
+only after it is verified in the built form and must not be presented as a complete privacy notice.
 
-- Self-hosted fonts, Leaflet + OSM instead of a Google Maps iframe, no YouTube/Vimeo/Instagram embed
-  unless behind a click-to-load facade that fetches only on click.
-- Cookieless analytics only, if the owner wants numbers: Cloudflare Web Analytics or a self-hosted
-  Plausible. No Google Analytics, no tag manager, no ad pixels, no session recording, no heatmaps.
-- The privacy page is written from the built HTML: name the host logs, the mail client and the analytics
-  provider, and delete every claim the build cannot support.
-- Forms carry a consent sentence naming purpose and retention plus a `/privacy/` link. WhatsApp is Meta:
-  a `wa.me` submission transfers the visitor's details to a third party, so say it and offer email as the
-  alternative.
-- Never invent VAT numbers, a DPO, retention periods or a legal basis. Omit the line and mark it
-  owner-confirm in `POST-SETUP.md` (§12).
+- Self-host fonts and use a click-to-load facade for third-party media where it meets the brief.
+- If analytics is requested, name the provider and data flow; do not default to trackers.
+- WhatsApp is Meta: disclose the destination in owner-approved privacy copy and offer an approved
+  alternative where available.
+- Never invent VAT numbers, a DPO, retention periods, consent, or a legal basis. Mark owner confirmation
+  in `POST-SETUP.md` (§12).
 
 ---
 
@@ -166,11 +164,11 @@ boilerplate — drives section choice, persona CTAs, and SEO keywords.
 ### Step 0 — Inputs inventory
 Ask, in one message:
 - A strategic brief / description of the business? (paste or path)
-- **Any reference links the agent can scrape?** (Google Maps place link, Facebook page,
-  TripAdvisor, existing old website, Instagram, Menu/price list URL, etc.) — the agent
-  fetches these and auto-extracts name, address, phone, hours, geo coordinates, rating,
-  review snippets, service list and social handles so the user doesn't retype them
-  (see §7.13). **Do not skip this ask** — it saves ~80% of Phase B/C typing.
+- **Any reference links, and what role does each play?** Mark each as `CLIENT CONTENT / BUSINESS FACTS`,
+  `DESIGN INSPIRATION`, or `BOTH` only when the owner confirms. Scrape NAP, hours, coordinates, reviews,
+  services and assets only from a named client source (see §7.13). An inspiration or competitor URL is
+  never a content source; if the business identity or URL role is ambiguous, ask once before extracting.
+  **Do not skip this ask** — it saves rework without mixing businesses.
 - **A design reference?** The agent should *suggest* the user provide a **`design.md` file**
   (Google's DESIGN.md token spec — palette, typography, spacing, radii, shadows). If the user
   doesn't have one, point them to a template. Accepted forms (any one is enough):
@@ -434,10 +432,16 @@ For each, two columns: **Behaviour (hard rule)** and **Recommended lib (soft def
 - **Library:** vanilla; provider SDK only if needed.
 
 ### 4.8 Maps
-- **Behaviour:** embed without API key where possible; lazy-loaded (only on user
-  scroll-near or click); responsive aspect; coordinates pull from `SITE.business.geo`.
-- **Library:** OpenStreetMap embed (privacy) or Google Maps embed; Leaflet only if
-  interactive pins/auth needed.
+- **Include only when** the client pin is verified and directions materially help the visitor. A map is
+  optional; a visible address and directions link may be enough.
+- **Behaviour:** lazy-load near the viewport or on click; coordinates pull from `SITE.business.geo`; keep a
+  visible address/directions fallback when tiles fail.
+- **Leaflet sizing:** set responsive width and explicit height on the map element itself. Do not let a more
+  specific `.leaflet-container { height: 100% }` collapse an auto-height parent. After initialization,
+  assert the map element has non-zero bounds, at least one tile loaded and the expected marker is present;
+  repeat at 390 and desktop.
+- **Library:** OpenStreetMap embed or Leaflet only when interaction/pins add value; choose a provider and
+  disclosures that fit the approved privacy plan.
 
 ---
 
@@ -452,17 +456,17 @@ one the brief requires.
 - `Features` / `Why us` — 3–6 differentiators with icons.
 - `About` — story, photo, trust signals, year established, certifications.
 - `Services` / `Product categories` — grid or list of offerings.
-- `Gallery` — grid + lightbox (always lightbox if >1 image).
-- `Stats` — 3–5 numeric counters (years, products, hours, customers).
-- `Testimonials` / `Reviews` — slider or grid, star rating visible.
-- `Delivery areas` / `Service areas` — map + list (local service businesses).
-- `FAQ` — accordion list (6–10 items optimal for SEO).
-- `CTA band` — repeated between sections; varies by persona.
-- `Contact` — form + map + NAP + hours + click-to-call.
+- `Gallery` — only when client-owned images help a visitor decide; add a lightbox when full-size viewing is useful.
+- `Stats` — only verified numbers that answer a visitor question; never a generic stat bar.
+- `Testimonials / Reviews` — only source-verified excerpts; a static quote is the default, a rail only when several reviews merit it.
+- `Delivery areas / service areas` — use verified place names; add a map only when it improves directions.
+- `FAQ` — source-backed visitor questions only; no fixed SEO count and no filler.
+- `CTA band` — one closing action by default; repeat only for a distinct visitor task.
+- `Contact` — verified contact channels; form and map only when the brief needs them.
 - `Blog` — optional cards list + post page (only if user confirmed).
 - `Breadcrumbs` — every interior page.
-- `404` — friendly, on-brand, with links.
-- `Privacy / Terms` — placeholder text if user opted out of legal review.
+- `404` — friendly, on-brand, noindex, with links; no canonical or JSON-LD.
+- `Privacy / Terms` — only with owner-approved copy; otherwise omit and record the missing input.
 
 ---
 
@@ -1195,7 +1199,20 @@ A dev with a creative brief must never be stopped by it — only asked to write 
 **Anchor before layout (see §1).** If you cannot name the one image or idea the page is built
 around, you are about to build the trend instead of this business.
 
-**Never by default** — rule ids are the design detector's (§10, item 4):
+**Prototype before multiplying.** Before filling a catalogue, card grid or repeated feature row, render one
+worst-case specimen with actual data/assets at 390 and 1440: longest title, largest fact set and the hardest
+photo/background contrast. Verify image identity, crop, visible scale, text wrap, card geometry and the whole
+click target. If the images span distinct types (for example, white studio cars and scooters), test one of
+each. Freeze the shared anatomy in `DESIGN-SYSTEM.md`, then populate the data. A wrong or missing asset is
+an owner follow-up, not a per-card CSS patch.
+
+**Choose direction cheaply, then stop looping.** Build three structural hero + one-band variants with
+client content/assets, pick one with a one-sentence reason, and record it in `DESIGN.md` before building
+the rest. During review, classify feedback as measurable (DOM/computed/axe) or subjective. Fix measurable
+faults against measurements. Allow at most two subjective review rounds per named element; then present
+two named alternatives instead of generating another adjective-driven pass.
+
+**Never by default** — rule ids are in the design detector step in §10:
 
 - **Palette:** purple/violet gradient or cyan-on-dark (`ai-color-palette`); the warm cream/beige
   "tasteful" page background (`cream-palette`); gradient text (`gradient-text`); coloured glow
@@ -1234,8 +1251,8 @@ Plex Mono for figures.
    `npx impeccable ignores add-value overused-font <Family> --reason "brand font"`.
 4. Gates are **not** waivable by a dev: contrast, overflow, heading levels, tiny text, content
    hidden behind an animation. Fix them or ask the owner.
-5. Two attempts, then decide. Ship the deviation with its reason instead of negotiating
-   aesthetics with a checklist all afternoon.
+5. Two subjective review rounds per named element, then decide. Ship a documented deviation or offer two
+   concrete alternatives instead of negotiating aesthetics with a checklist all afternoon.
 
 ---
 
@@ -1254,7 +1271,9 @@ Plex Mono for figures.
   alternate pointing at the same URL. When it exists: self + the other locale + `x-default`.
 - `manifest.webmanifest`, favicon set, `theme-color` for both schemes (§0.5.3).
 - JSON-LD `LocalBusiness` (or `Restaurant`, `Store`, `HealthAndBeautyBusiness`, `LodgingBusiness` per
-  brief) via the generator, `BreadcrumbList` on interior pages, `WebSite` on the root.
+  brief) only where the entity is visible and the route is indexable; `BreadcrumbList` only where breadcrumbs
+  render; `WebSite` on the root. A noindex 404 has no canonical or JSON-LD, and the SEO gate must not require
+  business schema there.
 - NAP string identical in `SITE`, schema, footer and contact — one source, four renderings.
 
 ### 8.2 Crawl and index
@@ -1468,12 +1487,20 @@ POST-SETUP.md (§12) so the human knows what's still pending.
    click menu open/close, open the lightbox, then assert zero console errors /
    uncaught exceptions and zero failed network requests on a cold load (cache
    cleared). Test scroll-dependent UX with real wheel/touch gestures.
-4. **Design detector** — `npx impeccable detect src/` for the code tells, and
-   `npx impeccable detect http://localhost:<port>` against the running server for the
-   rendered-only ones (contrast, tiny text, overflow). Exit `2` = findings, `1` = a target could
-   not be scanned. Triage per §7.16: `quality/*` findings are gates, `slop/*` findings are
-   defaults to fix or waive in one line with a reason. A clean scan is not proof the page is good —
-   the screenshots still decide.
+4. **Capture integrity before visual critique** — preview `dist`, cache-bust the URL, and set viewport
+   + navigate in the same browser run. Disable smooth scrolling for scripted positioning, then assert
+   `innerWidth` and `scrollY` before capture; save a distinct file per route/state. Wait for
+   `document.fonts.ready`; scroll the target into view and await `img.decode()` / `naturalWidth > 0` before
+   judging a lazy image. For CSS-background LCP images, assert the request succeeds and preload them.
+   Use DOM rectangles/computed colors for size, spacing and contrast; screenshots judge composition, not
+   measurements.
+5. **Map proof, if present** — after initialization, assert non-zero map bounds, a loaded tile and the
+   expected marker; exercise the visible fallback with tile requests blocked.
+6. **Design detector** — `npx impeccable detect src/` for the code tells, and
+   `npx impeccable detect http://localhost:<port>` against the running server for the rendered-only ones
+   (contrast, tiny text, overflow). Exit `2` = findings, `1` = a target could not be scanned. Triage per
+   §7.16: `quality/*` findings are gates, `slop/*` findings are defaults to fix or waive in one line with a
+   reason. A clean scan is not proof the page is good — the screenshots still decide.
 
 **Definition of done — the whole list, in this order, before you say "built".**
 
@@ -1489,7 +1516,9 @@ POST-SETUP.md (§12) so the human knows what's still pending.
    returns the §18 set. A header file in the repo is not a header on the wire.
 7. **CWV measured** — PSI on the deployed URL, mobile; p75 LCP ≤ 2.5 s, INP ≤ 200 ms, CLS ≤ 0.1, numbers
    pasted in `POST-SETUP.md`. A red field metric blocks hand-off; a yellow Lab score does not.
-8. OG card, canonical, schema and `max-image-preview` render in the page source; Rich Results Test clean.
+8. On indexable routes, OG card, self-referencing canonical, schema matching visible facts and
+   `max-image-preview` render. The noindex 404 has no canonical or JSON-LD. Rich Results Test clean
+   for applicable routes.
 9. Every image has real `width`/`height` (grey placeholder fine, broken layout not) and the hero carries
    `fetchpriority="high"` with no `loading="lazy"`.
 10. Every placeholder, waiver and unverified fact is listed in `POST-SETUP.md` — the count in the audit

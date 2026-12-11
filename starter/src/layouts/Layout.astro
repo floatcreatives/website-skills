@@ -15,9 +15,10 @@ const imageUrl = ogImage || SITE.seo.defaultOGImage;
 const robotsMeta = robots || "index, follow, max-image-preview:large";
 const alternateLocales = SITE.alternateLocales ?? [];
 const isHomepage = canonical === `${SITE.url}/`;
+const isNoindex = robotsMeta.split(',').some((directive) => directive.trim().toLowerCase() === 'noindex');
 
-const businessSchema = generateBusinessSchema();
-const websiteSchema = generateWebsiteSchema();
+const businessSchema = isNoindex ? undefined : generateBusinessSchema();
+const websiteSchema = isHomepage && !isNoindex ? generateWebsiteSchema() : undefined;
 ---
 
 <!DOCTYPE html>
@@ -66,8 +67,8 @@ const websiteSchema = generateWebsiteSchema();
   {canonical && alternateLocales.length > 0 && <link rel="alternate" href={canonical} hreflang="x-default">}
   
   <!-- Structured Data -->
-  <script type="application/ld+json" set:html={JSON.stringify(businessSchema)}></script>
-  <script type="application/ld+json" set:html={JSON.stringify(websiteSchema)}></script>
+  {businessSchema && <script type="application/ld+json" set:html={JSON.stringify(businessSchema)}></script>}
+  {websiteSchema && <script type="application/ld+json" set:html={JSON.stringify(websiteSchema)}></script>}
   
   <link rel="icon" type="image/svg+xml" href={SITE.logoPath}>
   <link rel="apple-touch-icon" href="/apple-touch-icon.png" sizes="180x180">
