@@ -256,6 +256,59 @@ spacing to component classes (`.steps-grid`, `.filters-row`, `.card-grid`, `.chi
 **Candidate rule:** *A stylesheet is written once as tokens plus one block per breakpoint. If a fix
 needs a new appended media block, the file is already wrong — fix the block it belongs to.*
 
+### 15. Hero photograph fetched but not painted
+
+**Project:** Auto-Moto Skiathos Rental · **status: codified** (§9.7.1, §10)
+**Symptom:** "the website looks completely broken" — the hero read as a blank navy panel.
+**Mechanism:** hero and interlude images were negative-z positioned children inside isolated sections with
+opaque backgrounds. `naturalWidth > 0` proved the fetch, not the paint order. Multiple screenshots were
+judged before the image layer was moved into an explicit background stack.
+**Cost:** repeated visual passes and a full hero/story correction.
+**Fix:** place the image beneath scrims in a single background stack (or a proven positive stacking layer),
+preload a CSS-background LCP image, and inspect a fresh built screenshot.
+**Candidate rule:** *A fetched hero image is not proof it is visible: on the built page assert its request,
+paint order and rendered pixels; never put it at negative z behind an opaque band.*
+
+---
+
+### 16. Leaflet map collapsed to zero height
+
+**Project:** Auto-Moto Skiathos Rental · **status: codified** (§4.8, §10)
+**Symptom:** the contact page looked broken even though map tiles and the marker existed.
+**Mechanism:** `.map-shell .leaflet-container { height: 100% }` had higher specificity than `.map { height: 340px }`;
+the auto-height shell made 100% resolve to zero.
+**Cost:** one full contact-page QA cycle; the map had to be measured rather than eyeballed.
+**Fix:** give the map element its responsive height and assert its rendered bounds, tiles and marker.
+**Candidate rule:** *A Leaflet map must own an explicit block-size or have an explicitly sized parent; assert
+`getBoundingClientRect().height > 0` after initialization.*
+
+---
+
+### 17. Unsupported rental and privacy terms were published
+
+**Project:** Auto-Moto Skiathos Rental · **status: codified** (§0.5.1, §0.5.5, §5)
+**Symptom:** the draft added cancellation, deposit, helmet and privacy claims the owner had not supplied.
+**Mechanism:** the default kit required a privacy/terms page and a filled FAQ; the sitemap contained no
+privacy route and the source pages contained no approved booking terms.
+**Cost:** legal copy had to be removed across the FAQ, fleet pages, form, footer and route table.
+**Fix:** remove the invented page and terms; retain only verified form behavior and source-backed questions.
+**Candidate rule:** *Never create privacy, cancellation, deposit or consent copy to fill a default block. Include
+legal pages only with owner-approved text; otherwise record the missing input and omit the route/link.*
+
+---
+
+### 18. Repeated vehicle card rejected after the whole fleet was populated
+
+**Project:** Auto-Moto Skiathos Rental · **status: codified** (§7.16, §10)
+**Symptom:** "the cards are also bad" after several rounds of card changes.
+**Mechanism:** card anatomy and photo treatment were repeated across the fleet before one real vehicle was
+measured at desktop and mobile; white cut-outs blended into a near-white plate and supplied crops varied.
+**Cost:** multiple card revisions across the home rail and two catalogues.
+**Fix:** test a representative worst-case card with real asset/data, add a restrained tinted plate and adjust
+only source-frame outliers before populating all routes.
+**Candidate rule:** *Render one actual worst-case card at 390 and 1440, verify image identity/scale/contrast and
+feature wrapping, freeze the anatomy, then populate the dataset.*
+
 ---
 
 ## Obstacles (tooling, not design)
@@ -299,6 +352,14 @@ A scroll loop written as `js("(async () => { … })()")` returned before running
 silently described a 756px page while the code said 390. Set the viewport and navigate in the same
 call.
 
+### O6. Smooth scrolling captured the wrong section
+
+**Project:** Auto-Moto Skiathos Rental · **status: codified** (§10)
+The CSS set `scroll-behavior: smooth`; a scripted `scrollTo(0, 0)` returned while the page was still at
+`scrollY=2942`, and a reused screenshot path made a mid-page capture look like the hero. The visual review
+then diagnosed blank sections that were not in the viewport. For controlled captures, set scroll behavior
+to `auto`, assert the final `scrollY` and viewport, and write each state to a unique file.
+
 ---
 
 ## Log index
@@ -319,8 +380,13 @@ call.
 | 12 | Enduro Tours | map API error, then Cyrillic labels | codified |
 | 13 | Enduro Tours | logo smudged in header | codified |
 | 14 | Enduro Tours | CSS became patchwork | codified |
+| 15 | Auto-Moto Skiathos | hero photo fetched but hidden behind band | codified |
+| 16 | Auto-Moto Skiathos | Leaflet map collapsed to 0px | codified |
+| 17 | Auto-Moto Skiathos | unsupported privacy/booking terms | codified |
+| 18 | Auto-Moto Skiathos | repeated card rejected after population | codified |
 | O1 | — | standards skill over the 100 KB patch limit | open |
 | O2 | Enduro Tours | stale page reported twice | codified |
 | O3 | Enduro Tours | vision review invented details | codified |
 | O4 | Enduro Tours | async IIFE in harness did not run | codified |
 | O5 | Enduro Tours | viewport override lost between calls | codified |
+| O6 | Auto-Moto Skiathos | screenshot captured wrong scroll state | codified |

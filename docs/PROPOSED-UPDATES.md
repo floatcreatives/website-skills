@@ -176,3 +176,18 @@ Add to §7 (reference patterns) a tested heading-decoration default:
 > letterspaced overline labels + a short 3rem×3px gold underline bar beneath
 > section titles (centered or left per alignment). Avoid dash/rule ornaments
 > that double as horizontal lines — clients perceive them as unfinished.
+
+---
+
+## 9. §§0.5, 1, 4.8, 5, 7.16, 8.1, 10 — brief-driven blocks and first-pass proof
+
+**Status: landed in rules v1.3.3.**
+
+**Why:** Auto-Moto's draft rendered a blank hero, a 0px Leaflet map, repeated card treatments that needed
+several redesign rounds, and privacy/cancellation terms absent from the source site. Smooth scrolling also
+made a mid-page capture look like the top. These were workflow defaults and verification gaps, not a need
+for more widgets.
+
+**What changed:** optional blocks are no longer treated as mandatory; legal pages/terms require owner-
+approved text; maps assert their rendered bounds; a real worst-case card is proven at mobile/desktop before
+population; screenshots assert viewport/scroll/image state; schema checks explicitly exempt noindex 404s.

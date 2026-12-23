@@ -84,19 +84,20 @@ openers, and nothing that opened it), `scripts/check-platform.mjs`, `scripts/fet
 
 **Still open:**
 
-- **No `src/i18n/` scaffold.** §0.5.4 wants a typed dictionary with the default language stubbed against
-  `Dict`, so a second language is one file. `SITE.alternateLocales` exists and `hreflang` follows it, but the
-  copy is still embedded in `site.config.ts` and `src/data/content/*`.
-- **No `scripts/check-third-party.mjs`.** §0.5.5 claims "no cookies, no banner" and that claim is only gated
-  if the checker runs in `npm run build`. The script exists in the Hermes skill (`float-website-skills`) and
-  needs to move here as the canonical copy.
-- **No interaction-loaded map facade.** The contact map is a live Google iframe with `loading="lazy"`;
-  §0.5.5 wants a click-to-load facade so nothing third-party loads before consent.
+- **No i18n scaffold by default (intentional).** §0.5.4 requires the route/dictionary layer only when a
+  second language is confirmed. `SITE.alternateLocales` is empty; adding a locale still requires translated
+  content, matching routes, hreflang and sitemap entries.
+- **No automated third-party inventory.** §0.5.5 requires a per-site inventory of cookies, storage,
+  analytics and external requests, but the starter has no runtime audit tool. Check the built site in a
+  browser; keep legal approval separate from technical detection.
+- **The contact map is sample content, not client-ready.** It uses placeholder business coordinates and a
+  live Google iframe. Replace it with a verified client map only when directions help, or omit it and show
+  the verified address/directions link.
 - **Unsplash is a script, not a workflow.** `npm run fetch-images` works, but the `credit` field is only
   rendered by components that opt in, and nothing enforces attribution at build time.
 
-Decision needed: fold the i18n scaffold and the map facade into the starter (one commit, then re-verify the
-build), or leave the rules ahead of the starter and say so here until someone does.
+The starter remains a single-language and sample-content scaffold. Add localization or client-specific
+map behavior only when the brief confirms them; neither is a blocker for a single-language client site.
 
 ## 8. Sites built before 1.3.x carry the conformance debt
 

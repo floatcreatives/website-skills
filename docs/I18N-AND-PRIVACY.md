@@ -1,16 +1,16 @@
-# Bilingual foundation & GDPR floor
+# Multilingual foundation & privacy floor (when in scope)
 
-Companion to `BROCHURE-SITE-RULES.md` §0.5.4 (language seam) and §0.5.5 (privacy floor). Every project
-ships both from day one, even when only one language is live and nobody has asked about cookies.
+Companion to `BROCHURE-SITE-RULES.md` §0.5.4–§0.5.5. Use the language seam only when the owner confirms a
+second language and translation/source plan. Use the privacy section only when the client has approved
+legal copy or asks for a privacy review; this file is implementation guidance, not legal advice.
 
 ---
 
-# 1. Bilingual-ready foundation (EL/EN)
+# 1. Multilingual implementation (when in scope)
 
-A second language is a seasonal request: the owner asks for English months after launch, usually in
-season. The answer then has to be "fill one file", not "rewrite every component". Cost now: one
-dictionary, one `t()`, one route rule. Cost if skipped: every route, component, nav item, schema block and
-sitemap entry rebuilt.
+When a second language is confirmed, build the seam before copy spreads across components. Do not add an
+empty dictionary, placeholder route or hidden switcher to a single-language brief. Once it is in scope,
+the one-file dictionary and route rule below keep the change contained.
 
 ## 1.1 Decide the route shape once
 
@@ -85,46 +85,44 @@ copy is the tell an owner spots first.
 2. `/en/` route generated for every indexable page (not for `404`, which stays per-domain).
 3. `lang`, `og:locale`, `og:locale:alternate`, `hreflang` + `x-default` on every page pair.
 4. Sitemap lists both; canonical is self-referencing per language, never cross-language.
-5. Nav, form labels, error and empty states, 404 copy and the privacy page are all in the dictionary.
+5. Nav, form labels, error and empty states and 404 copy are in the dictionary; localize an approved privacy page only if one is in scope.
 6. Title and description written per language, not translated: the query intent differs.
 7. `tel:` / `mailto:` / `wa.me` unchanged; the phone is the same in both languages.
 8. Screenshot both languages at 1440 and 390 — a longer English label breaks a Greek-length nav.
 
 ---
 
-# 2. GDPR floor
+# 2. Privacy implementation (not legal advice)
 
-## 2.1 The claim, and what keeps it true
+## 2.1 Technical inventory (not a legal determination)
 
-The honest default for these builds: the site stores nothing, so there is no consent banner. That claim
-is only true while all of the following hold, and it is checked by `scripts/check-third-party.mjs` in the
-build, not remembered:
+Do not infer cookie-banner requirements, legal basis or retention from a static build. Inventory actual
+cookies, local storage, analytics and third-party requests; use provider documentation and obtain owner-
+approved privacy wording where required. A static audit can locate code paths, but it does not determine
+legal compliance:
 
 - **Self-hosted fonts**, no Google Fonts CDN.
-- **Leaflet + OSM instead of a Google Maps iframe.**
-- **No YouTube/Vimeo/Instagram embed** unless behind a click-to-load facade that fetches only on click.
-  The facade is the one pattern that keeps a video on the page without a banner.
-- **Cookieless analytics only**, if the owner wants numbers: Cloudflare Web Analytics or a self-hosted
-  Plausible. No Google Analytics, no tag manager, no ad pixels, no session recording, no heatmaps.
+- **Maps:** when useful, prefer a provider and implementation that fit the owner's approved privacy plan; a map is optional.
+- **Third-party media:** use a click-to-load facade where it fits the brief to avoid loading the embed before interaction. This limits initial requests; it does not replace owner-approved privacy wording or legal review.
+- **Analytics:** only when requested. Inventory the provider and data flow; do not add trackers, tag managers, ad pixels, session recording or heatmaps by default.
 
-## 2.2 The privacy page is written from the build
+## 2.2 Approved privacy copy is checked against the build
 
-Grep the built HTML for third-party origins, list what actually runs (host logs, mail client, the
-analytics provider), and delete every claim the build cannot support. A "we use no cookies" sentence is a
-promise to grep for, not a phrase to paste. Section list for an art. 13 notice: `BROCHURE-SITE-RULES.md`
-§12.
+If the owner supplies or approves a privacy notice, compare its claims with the built HTML, form flow,
+third-party origins and host configuration. State only what is verifiable. Do not create a generic
+`/privacy/` page, infer what host logs retain, or promise that the site "stores nothing". If approved copy
+is missing, mark it owner-confirm in `POST-SETUP.md`; block production when the owner or host requires it.
 
 ## 2.3 Forms, WhatsApp and people in photographs
 
-- Consent sentence naming purpose and retention, `/privacy/` link, no marketing checkbox unless the client
-  really sends marketing, and the real channel named (phone, WhatsApp, email).
+- Use consent wording and a `/privacy/` link only when the owner has approved the purpose, recipient and
+  retention text. If not, do not invent them; explain only the verified interface behavior (for example,
+  that a button opens the visitor's mail app or WhatsApp) and mark legal copy owner-confirm.
 - Say plainly when an address is a dummy mailbox that bounces.
-- **WhatsApp is Meta.** A booking form that hands a name, phone and dates to `wa.me` transfers them to a
-  third party: the privacy page says so, and the form offers email as the alternative.
-- Photographs of identifiable staff or guests need the client's confirmation that they consented. Note it
-  in `POST-SETUP.md` rather than assuming.
-- Greek operator details in the notice: controller identity, the six rights, and the right to complain to
-  the Hellenic DPA (ΑΠΔΠΧ, Κηφισίας 1–3, 115 23 Αθήνα, dpa.gr).
+- **WhatsApp is Meta.** If the approved privacy notice covers `wa.me`, disclose that it transfers the
+  visitor's message to a third party and offer an approved alternative where available.
+- For identifiable staff or guests, ask the client to confirm they have permission to publish the photo; do not infer consent from delivery of the asset.
+- If an approved notice is in scope, use the operator details and rights wording the client supplies or has legally reviewed; do not generate them.
 
 ## 2.4 Never invent
 
