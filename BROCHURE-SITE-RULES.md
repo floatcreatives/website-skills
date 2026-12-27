@@ -16,10 +16,10 @@
 
 ## 0. What this file is
 
-> **VERSION: 1.3.3** — bump this number with every change to these rules, and bump the local
+> **VERSION: 1.4.0** — bump this number with every change to these rules, and bump the local
 > agent skill `float-website-skills` (`version:` in its frontmatter) to the same number in the same
-> change. One name, one version: `float-website-skills` v1.3.3 == `BROCHURE-SITE-RULES.md`
-> 1.3.3. The root `VERSION` file carries the same string.
+> change. One name, one version: `float-website-skills` v1.4.0 == `BROCHURE-SITE-RULES.md`
+> 1.4.0. The root `VERSION` file carries the same string.
 
 A portable contract for building **static brochure websites** (Astro + Tailwind CSS v4).
 Target projects: local businesses, restaurants, clinics, shops, villas, studios,
@@ -73,7 +73,7 @@ page where each section picked a different radius, easing and heading size.
 | Token | Values |
 |---|---|
 | Section rhythm | three sizes only: `--pad-y: clamp(4rem, 9vw, 7rem)` (band), `--pad-y-sm: clamp(2.5rem, 5vw, 4rem)` (strip), `--gap: clamp(1rem, 2vw, 1.5rem)` (grid) |
-| Type scale | `--t-display: clamp(2.6rem, 7vw, 5.5rem)`, `--t-h2: clamp(1.9rem, 3.4vw, 3rem)`, `--t-h3: 1.15–1.35rem`, `--t-body: 1rem/1.65`, `--t-micro: .72rem` caps + `.14em` tracking. No size between steps. |
+| Type scale | `--t-display: clamp(2.6rem, 7vw, 5.5rem)`, `--t-h2: clamp(1.9rem, 3.4vw, 3rem)`, `--t-h3: 1.15–1.35rem`, `--t-body: 1rem/1.65`, `--t-micro: .72rem` caps + `.14em` tracking. No size between steps. Data-rich listings may use the compact mobile set in §7.17.6. |
 | Measure | body `65ch`, lead `50ch`; never a `ch` measure on an element that does not carry the display font |
 | Radius | one decision per site: `0` (sharp/editorial) or one soft step (12–16px); never mixed |
 | Motion | `--dur-1: 180ms` (hover), `--dur-2: 420ms` (reveal), `--dur-3: 700ms` (band); one easing `cubic-bezier(.22,.61,.36,1)`; no bounce |
@@ -373,7 +373,8 @@ and desktop, keyboard + touch. "Looks fine" is not enough — click through ever
 For each, two columns: **Behaviour (hard rule)** and **Recommended lib (soft default)**.
 
 ### 4.1 Sliders / carousels
-- **Behaviour:** autoplay by default; pause on hover and on `prefers-reduced-motion`;
+- **Behaviour:** autoplay only for media slideshows (photos/hero slides) — **never for reviews or
+  testimonials**, which move only on user action; pause on hover and on `prefers-reduced-motion`;
   responsive breakpoints (1 slide mobile, more on wider); keyboard arrows; swipe on
   touch; pagination dots clickable; no layout shift on resize; loop wraps cleanly;
   pagination/dots reflect actual count.
@@ -390,6 +391,9 @@ For each, two columns: **Behaviour (hard rule)** and **Recommended lib (soft def
   markup does not change. An external lightbox is allowed only when the brief needs pinch-zoom or pan,
   and even then the overlay element must still be a `<dialog>` — the verify gate asserts
   `dialog[open]`. A `<div role="dialog">` fails the gate, not just the review.
+  **Exception — forms with native inputs:** a `<dialog>` top layer breaks the Android native date
+  picker (the chosen date never commits). A booking/enquiry sheet containing a native date input
+  uses a fixed overlay sized to `visualViewport` (§7.17.7); the media lightbox stays `<dialog>`.
 
 ### 4.3 Mobile menu
 - **Behaviour:** hamburger toggle; overlay covers screen; links stagger in; body
@@ -647,6 +651,10 @@ otherwise leave the slider static (still scrollable).
 One pattern, every gallery, any size. `<dialog>` + `showModal()` gives the focus trap, `inert` background,
 top layer, ESC and focus return for free; a `<div role="dialog">` reimplements all five and gets three of
 them wrong (§4.2, §9.5). The verify gate asserts `dialog[open]` — this is the only shape that passes.
+
+**Exception:** a booking or enquiry sheet that contains native date inputs uses a fixed overlay, not
+`<dialog>` — the top layer breaks Android date pickers and leaves the chosen date uncommitted
+(§7.17.7). Media lightboxes keep `<dialog>`.
 
 **Global CSS** (`src/styles/global.css`) — the overlay is not a component-scoped element, so its rules
 live here (§7.1):
@@ -1242,6 +1250,13 @@ points by attitude: sharp/editorial → GFS Didot or Source Serif 4 display + Ma
 soft/friendly → Literata or Alegreya + Commissioner or Fira Sans; trade/utility → IBM Plex Sans,
 Plex Mono for figures.
 
+**Known overrides for data-rich tourism sites (§7.17).** Approved deviations, written down so a later
+reader does not "fix" them back: the compact mobile type set (§7.17.6) replaces the 17px+ mobile floor;
+a warm paper ground is allowed for guest-house / editorial briefs when one accent stays restrained; a
+one-line eyebrow above a heading and an info-chip marquee are allowed when the brief asks for them;
+cards may carry a 1px border and a raised numbered tab. None of these waives contrast, overflow,
+touch-target or focus gates.
+
 **The override — this is what keeps creativity unblocked.**
 
 1. *A deviation is allowed. An undocumented deviation is not.*
@@ -1253,6 +1268,110 @@ Plex Mono for figures.
    hidden behind an animation. Fix them or ask the owner.
 5. Two subjective review rounds per named element, then decide. Ship a documented deviation or offer two
    concrete alternatives instead of negotiating aesthetics with a checklist all afternoon.
+
+### 7.17 Float house canon — learned from client reviews
+
+Every rule below comes from a real review round (George Boat Rental, Nefonas Guest House, Atlético
+mobile pass; see `docs/INCIDENTS.md` #19–#26). They are blocking unless marked *default*.
+
+#### 7.17.1 Design system before the first section (gate)
+Before any page is built, write `DESIGN-SYSTEM.md`: four colour roles (ground / ink / accent / soft
+band), the type scale with **mobile values included**, ONE radius (0 or one soft step), one card
+anatomy, one button set, one icon set + stroke, section rhythm and motion durations. Every component
+reads from it; a section that invents a value is a bug. Showing a version built before this file exists
+gets the whole version rejected, not reviewed.
+
+#### 7.17.2 Default direction for tourism / trade listings: photo-led, icon-rich, text-short
+An editorial "newspaper" pass (spec tables, mono labels everywhere, no icons) is rejected for this
+niche. Default: photo hero, photo cards, icon cards, chips. Every band answers one visitor question,
+≤3 lines per card. The two failure poles are "text heavy, no icons, no depth" and "tall cluttered hero".
+
+#### 7.17.3 Repeated content → equal-card carousel, never a list
+- 2+ items of one type (fleet, rooms, trips, reviews, services): card grid on the index page, and an
+  **equal-height card carousel** when embedded in another page (home, detail pages). Never a bulleted
+  list, ledger row or spec table for the main offer.
+- Cross-link detail pages: trips slider under boats, boats slider under trips.
+- Reviews: equal-size cards, named sources (Google / TripAdvisor / GetYourGuide), arrows + dots, **no
+  autoplay**.
+- Carousel controls: **bare white chevrons** — transparent background, no border, no padding box;
+  invisible hit area ≥44px; light drop-shadow only for legibility over photos.
+
+#### 7.17.4 Card anatomy (gate)
+- One card anatomy per site; radius from the design system.
+- **Photo policy:** whole subject visible, **no people**, same aspect/crop across the set, identity
+  verified against the live site or listing. Never blind `object-fit: cover` zoom on a small subject:
+  use a contained plate over a blurred backdrop, or a deliberate crop. Text sits on a blurred/darkened
+  fade baked into the image bottom (no `backdrop-filter`) or on a clean sheet under the plate.
+- Meta row: **max 3 facts**, icon + value, spread evenly across the width, each fact differentiates
+  this item (engine hp, not opening hours identical on every card). Value only ("250 hp"), not the
+  engine name. Nothing that already appears in the title.
+- 1px border around the card only — never a divider line under a number or label. Raised numbered tabs
+  notch into the card edge and the border runs continuously around both, seam included.
+
+#### 7.17.5 One fact, one place (gate)
+If a fact is in the spec table it is not repeated in prose, chips, title or placeholder. Per page:
+licence, capacity, engine, distance, hours, price appear once. Attribute lists are complete — a half
+list reads as an error.
+
+#### 7.17.6 Mobile density — the compact token set (gate)
+Mobile is the design target. Allowed phone tokens: body 15–16px (not 17+), card text 13–14px, labels
+12–13px, hero headline ≤2.4rem and ≤3 lines (`text-wrap: balance`), hero height
+`clamp(26rem, 72svh, 34rem)`. Web-default mobile type is the most repeated complaint across projects.
+- Hero on phone = headline + one primary action. Lead, secondary link and chips move to a strip
+  directly under the hero, never stacked inside it. No 7-block heroes.
+- No meta sub-line under the headline ("Beach · Port · Hours"). One claim, one action.
+- A one-line eyebrow/chip-marquee is allowed only when the brief asks for it (§7.16 overrides).
+
+#### 7.17.7 Forms, sheets and native controls (gate)
+- **Never replace a native date picker** with a custom calendar. Native input; the whole date field
+  opens it; selection commits on `input/change/blur`; verified by real tap on a phone viewport.
+- A modal/sheet with native inputs uses a **fixed overlay**, not `<dialog>` top layer, sized to
+  `visualViewport` / `dvh` minus `env(safe-area-inset-bottom)` + a ~4.5rem clear band, so buttons and
+  footers never sit under the browser toolbar.
+- Multi-step enquiry/booking form fits one phone screen **without scrolling**: 3–4 steps, progress line
+  permanently visible, status pill (nights / sleeps / guests) bottom-left opposite the continue button
+  and visible in every step, summary rows appear only once their field is filled, no helper headings
+  ("How should we reply?"), either-or contact (WhatsApp **or** phone/email), nothing duplicated.
+- One floating bottom-right CTA opens it; never a tree of floating buttons.
+- Full-screen mobile menu: staggered links, scroll lock, focus trap, close on ESC/link/outside.
+- Detail-page gallery lives at the top: 1 image per slide carousel, micro thumbnail strip under it
+  (synced, auto-centred), tap → contained full-screen lightbox (arrows, counter, caption, keyboard,
+  swipe) — never taller than the viewport.
+
+#### 7.17.8 Copy (gate)
+- English only unless the owner asks for Greek.
+- Banned tells: em dashes, Title Case headings, "in the heart of", "award-winning", "with ease",
+  "best rates", "perfect for", "modern comforts", "seamless", punchy fragment headings. Sentence case,
+  plain verbs, real numbers.
+- Positive honesty: no "what this place does not have" cards. Name what is nearby/available instead;
+  never make a "no" sound like a "yes".
+- No invented facts, views, distances or unaffiliated businesses in guides.
+- No internal section labels ("Useful information", "Good to Know", "new listing").
+- Every fact traces to `CONTENT-SOURCES.md`.
+
+#### 7.17.9 Asset intake (gate)
+At kickoff pull **all** public images from the live website media library plus any owner folder, name
+them by entity, and write the mapping table (entity → card photo → gallery) into `POST-SETUP.md`.
+Confirm ambiguous identities with the owner before building cards. Videos are ignored unless asked.
+
+#### 7.17.10 Pre-flight self-review gate (run before any screenshot reaches the client)
+At 390 and 1440, screenshot every page/state and fix before showing:
+
+1. Mixed radii or mixed card anatomies.
+2. Mobile type too large; hero >3 lines; hero too tall/short; any 7-block hero; meta sub-line under a
+   headline.
+3. Card photos: subject cut, people in shot, mixed crops/aspects, wrong entity, blind `cover` zoom.
+4. Any repeated fact on a page.
+5. Missing carousel where ≥2 same-type items appear; unequal review cards; autoplaying reviews.
+6. Every interactive: menu, dialog, real-tap date picker, carousel arrows/thumbnails, lightbox
+   (contain, swipe, arrows), accordion, form validation + submit, floating CTA. Footer visible on every
+   page.
+7. Modal/sheet clipped at 390×844 with browser chrome simulated (bottom band ≥4.5rem + safe area).
+8. Boxed arrows instead of bare chevrons; dividers under numbers; "service"/"case" labels.
+9. Copy grep: em dash, Title Case headings, banned phrase list; English only; no negative inventory;
+   no unaffiliated names.
+10. Numbers/units consistent (hp only); meta rows evenly distributed.
+11. `npm run build` + `check:platform` + link gates green; every route 200.
 
 ---
 
@@ -1523,8 +1642,10 @@ POST-SETUP.md (§12) so the human knows what's still pending.
    `fetchpriority="high"` with no `loading="lazy"`.
 10. Every placeholder, waiver and unverified fact is listed in `POST-SETUP.md` — the count in the audit
     commands above matches the entries.
+11. The §7.17.10 pre-flight gate has been run at 390 and 1440, with screenshots checked, before any
+    version is shown to the client.
 
-A section is "done" when 1–10 hold for it, not when it looks right in one browser window.
+A section is "done" when 1–11 hold for it, not when it looks right in one browser window.
 
 ---
 
@@ -1671,6 +1792,11 @@ brief provides the *meaning*.
 - Don't emit `aggregateRating` for the client's own reviews, or any award/badge they cannot evidence (§8.3).
 - Don't put a fake trust strip (Google logo + five stars + "trusted by our customers") on a site with no
   linked, real reviews. It is a claim, and it is the first thing a client is asked to justify (§19).
+- Don't present the main offer as a bulleted list, ledger row or spec table — use photo cards (§7.17.3).
+- Don't repeat a fact on the same page — spec table, prose, chips and title carry it once (§7.17.5).
+- Don't replace a native date picker with a custom calendar, and don't put a form with native date
+  inputs inside `<dialog>` (§7.17.7).
+- Don't show a version to the client before the §7.17.10 pre-flight gate has been run on it.
 
 ---
 
@@ -1684,9 +1810,12 @@ brief provides the *meaning*.
 | "dark mode" | Only if the brief asks. Always ship `color-scheme` + two `theme-color` values; a second palette is a design decision, not a default |
 | "a long page" (>8 sections) | `content-visibility: auto` + `contain-intrinsic-size` on below-fold bands, keyboard re-checked |
 | "a form" | Labels + `autocomplete` tokens + one polite live region + honeypot; validate on blur, never a disabled button |
-| "testimonials" | Swiper slider + star svgs |
+| "testimonials" | equal-height card slider, named sources, arrows + dots, never autoplay (§7.17.3) |
 | "FAQ" | Accordion (grid trick), single-open |
-| "booking" | External link / mailto / Formspree — never invent a fake calendar |
+| "booking" | External link / mailto / Formspree — never invent a fake calendar. In-page booking flow: §7.17.7 |
+| "a catalogue / fleet / menu of items" | photo cards, one anatomy; whole subject, no people, equal crops (§7.17.4) |
+| "more info than fits" | FAQ accordion + icon cards; every fact stated once (§7.17.5) |
+| "the client reviews it on a phone" | compact mobile token set (§7.17.6); run §7.17.10 before sending |
 | "shop / prices" | Static catalogue page + WhatsApp order CTA (no fake cart) |
 | "prices in multiple currencies" | Confirm with user — out of scope by default |
 | "login / user accounts" | Out of scope — flag, decline, suggest a different stack |

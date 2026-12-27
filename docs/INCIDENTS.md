@@ -311,6 +311,81 @@ feature wrapping, freeze the anatomy, then populate the dataset.*
 
 ---
 
+### 19. Fleet shown as a list, then cards too zoomed to preview a boat
+
+**Project:** George Boat Rental · 2026-12 · **status: codified** (rules 1.4.0, §7.17.3–§7.17.4)
+**Symptom:** "i dont like the boats are in a list, we need a proper grid with cards with image of each boat" — then "now they look too zoomed in and they miss the purpose of being quick previews."
+**Mechanism:** a ledger list was the default markup for a fleet; the replacement grid used a blind `object-fit: cover` card photo that cropped the hull, and the chosen photos included people and mixed crops.
+**Cost:** grid + card photo policy iterated four times in one day (contained plate, blur fade, re-crop, photo swap).
+**Fix:** photo-card grid with one anatomy; whole subject visible, no people, equal crops; text on a blurred fade baked into the image bottom.
+**Candidate rule:** *Repeated catalogue items are photo cards, one anatomy; the card photo shows the whole subject with no people and the same crop across the set.*
+
+### 20. Boat photos kept landing under the wrong boat
+
+**Project:** George Boat Rental · 2026-12 · **status: codified** (rules 1.4.0, §7.17.9)
+**Symptom:** "some images are being mixed up and are not under the appropriate boat"; "in giorgos boat the last 2 images look like it's a different boat."
+**Mechanism:** owner folder names did not match the boat identities; the live website media library (248 images) and the GetYourGuide profile were the actual source of truth and were not consulted first.
+**Cost:** three content passes correcting cards and galleries across five boats.
+**Fix:** pull all live-site images, map entity → card → gallery in `POST-SETUP.md`, confirm ambiguous hulls with the owner.
+**Candidate rule:** *Asset identity is verified against the live site/listing and written to a mapping table before cards are built; never trust a folder name alone.*
+
+### 21. Two whole redesigns rejected as "text heavy like a newspaper"
+
+**Project:** Nefonas Guest House · 2026-12 · **status: codified** (rules 1.4.0, §7.17.1–§7.17.2)
+**Symptom:** "i am 100% disatisfied"; "its really ugly, its so text heavy and super ugly like a newspaper, no icons"; "you havent even created a style system, you are mixing up a tone of shit."
+**Mechanism:** sections were built without a written design system, in an editorial direction (spec tables, mono labels, radius 0, no icons); every band repeated the same shape.
+**Cost:** v2 and v3 deleted wholesale; v4 rebuilt from a `DESIGN-SYSTEM.md`.
+**Fix:** design system written first; photo-led cards, icon cards and chips; one device per band.
+**Candidate rule:** *Write `DESIGN-SYSTEM.md` before the first section and build tourism listings photo-led, icon-rich and short — editorial "newspaper" is a rejection, not a style.*
+
+### 22. Desktop type sizes shipped on a phone, three projects in a row
+
+**Project:** Atlético / George Boat Rental / Nefonas · 2026-12 · **status: codified** (rules 1.4.0, §7.17.6)
+**Symptom:** "on phone all text is too large compared to mobile apps native"; "cards text and text in general is slightly larger than my likings… more native mobile app sizings"; Nefonas hero headline 37.6px → 29.6px.
+**Mechanism:** the rules' 17px mobile body floor and a clamp scale tuned on desktop made phone pages read oversized in data-dense layouts.
+**Cost:** manual type passes per project and two hero-height rounds on George.
+**Fix:** compact phone tokens (body 15–16px, card 13–14px, labels 12–13px, hero ≤2.4rem / 3 lines, hero 72svh) and hero content moved to a strip below on phones.
+**Candidate rule:** *Mobile is the design target: compact tokens, hero = headline + one action, extras in a strip under it.*
+
+### 23. Mixed corner radii and divider lines under numbers
+
+**Project:** George Boat Rental · 2026-12 · **status: codified** (rules 1.4.0, §7.17.4)
+**Symptom:** "some elements have rounded corners and some square. We got for no corner radius across all elements"; "remove the word case and the divider under the number"; "again you added border in the whole card but also under the number."
+**Mechanism:** each section styled its own radius; service-card tab border was drawn as an inner line instead of a continuous card outline, and needed two follow-up commits to remove the seam.
+**Cost:** four service-card commits and a global radius sweep.
+**Fix:** one radius from the design system; 1px border on the card only, running continuously around the raised tab.
+**Candidate rule:** *One radius per site; borders wrap the card once — no divider under a number, label or tab.*
+
+### 24. Facts repeated inside one page
+
+**Project:** George Boat Rental · 2026-12 · **status: codified** (rules 1.4.0, §7.17.5)
+**Symptom:** "boat licence required MV25GT in inner boat pages — such info is repetitive, in a text under images and in the info table"; hp in the card title and again in the meta row.
+**Mechanism:** data was rendered wherever a component had room; no per-page ownership rule for a fact.
+**Cost:** separate cleanup commits for licence label, engine name, opening hours and trip description.
+**Fix:** fact stated once per page (spec table or meta row or title); card meta shows differentiating facts only, evenly spread.
+**Candidate rule:** *A fact appears once per page; card meta carries ≤3 differentiating facts, icon + value, evenly spread.*
+
+### 25. Booking form dead on Android: date picker, clipped footer, dead Set button
+
+**Project:** George Boat Rental · 2026-12 · **status: codified** (rules 1.4.0, §7.17.7)
+**Symptom:** "Date selection won't work on my phone"; "Hitting Set won't save my choice, it's just dead"; "elements being hidden behind the gui"; "why you switched from the native calendar picker?"
+**Mechanism:** a custom calendar replaced the native date input; `<dialog>` top layer on Android broke commit on the native picker; modal height ignored browser chrome and safe area; summary rows took space before fields were filled.
+**Cost:** six dialog commits in one morning; user verified on multiple browsers.
+**Fix:** native date input restored with commit on input/change/blur; fixed overlay sized to `visualViewport` + 4.5rem/safe-area band; footer revealed only once name + contact are filled; status pill + progress line in every step.
+**Candidate rule:** *Native date pickers stay native; a sheet with native inputs is a fixed overlay sized to the visible viewport, and every control is tap-tested on a phone before hand-off.*
+
+### 26. Copy tells and negative "no pool / no parking" cards
+
+**Project:** Nefonas Guest House / Atlético · 2026-12 · **status: codified** (rules 1.4.0, §7.17.8)
+**Symptom:** "remove all - dashed text from all copy bcs its screms ai slop"; "I don't like the negative Good to know… There is no parking… no pool"; "Pool — Megali Ammos beach" read as "our pool is the beach."
+**Mechanism:** copy followed generic marketing phrasing; "not included" facts were turned into cards; an absence was answered with an unrelated positive.
+**Cost:** a full copy pass across eight pages + humanising PR on Nefonas; em-dash sweep on Atlético and George.
+**Fix:** sentence-case plain copy, banned-tells list, positive honesty (state the absence honestly or name what is nearby), facts traceable to `CONTENT-SOURCES.md`.
+**Candidate rule:** *No em dashes or marketing tells; never list absences as cards — state honestly what is nearby, and never dress a "no" as a "yes".*
+
+
+---
+
 ## Obstacles (tooling, not design)
 
 These are the frictions that wasted time without being defects in the site. Each one is a candidate

@@ -191,3 +191,16 @@ for more widgets.
 **What changed:** optional blocks are no longer treated as mandatory; legal pages/terms require owner-
 approved text; maps assert their rendered bounds; a real worst-case card is proven at mobile/desktop before
 population; screenshots assert viewport/scroll/image state; schema checks explicitly exempt noindex 404s.
+
+---
+
+## 10. New §7.17 — Float house canon (from George Boat Rental + Nefonas reviews)
+
+**Status: landed in rules v1.4.0.**
+
+Source: 2026-12 feedback retro on George Boat Rental (Dec 26 session, ~35 fix commits), Nefonas Guest
+House (four redesign rounds + booking/gallery/copy passes) and the Atlético mobile pass.
+Added §7.17.1–§7.17.10 (design system first; photo-led default; equal-card carousels; card anatomy +
+photo policy; one fact one place; compact mobile tokens; forms/native controls/viewport; copy;
+asset intake; pre-flight gate), amended §0.5.2, §4.1, §4.2, §7.6b, §7.16, §10, §16, §17, and logged
+INCIDENTS #19–#26.
