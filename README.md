@@ -21,6 +21,7 @@ source.
 | `agents/` | `AGENTS.md` / `CLAUDE.md` / `.cursorrules` — make any AI agent load the rules automatically | Copy into the project |
 | `docs/INCIDENTS.md` | **Field notes.** Every real defect and obstacle from a client build, with its mechanism and what it cost. Add an entry during the build; triage it into the rules at review. | Agents append after every build |
 | `docs/` | Known gaps, proposed updates, change history, `I18N-AND-PRIVACY.md` (multilingual seam when requested + privacy implementation guide, §0.5.4/§0.5.5), `WEB-PLATFORM.md` (the Google-derived conformance checklist behind §9 and §9.7) and `RETROFITTING.md` (bringing an older site up to the current rules) | Read when something looks off |
+| `docs/REFERENCES.md` + `docs/reference-sheet.html` | **Direction step before building.** Free reference galleries (SiteInspire, Land-book, Refero, Godly, One Page Love, Awwwards, Httpster), the shortlist → contact sheet → owner picks 2 loop, and the optional screenshot-to-code note. Take systems, not pixels. | Agent + owner, before section code |
 
 ---
 
@@ -55,6 +56,9 @@ Then edit `src/data/site.config.ts` (all business facts), `src/data/content/*.ts
 3. **Page content lives in `src/data/content/*.ts`** — typed, `as const`.
 4. **Verify versions before every project** — `npm view <pkg> version`. Never copy
    version ranges from an older project.
+5. **Run the gates before showing anyone** — `npm run build && npm run qa && npm run lighthouse`
+   (the starter ships both; `npm run qa:setup` installs Chromium once). `qa/index.html` is the
+   screenshot contact sheet of your own build at 390 / 768 / 1440.
 
 ---
 

@@ -63,7 +63,13 @@ A phone number must appear in exactly one place: `site.config.ts`.
 
 ```bash
 npm run build     # must pass — this is what CI runs
+npm run qa        # screenshots at 390/768/1440 + horizontal overflow + console errors + axe a11y → qa/index.html
+npm run lighthouse # mobile Lighthouse on dist/ (perf / accessibility / best-practices / SEO)
 ```
+
+`qa` and `lighthouse` ship in the starter's `package.json`; `npm run qa:setup` installs Chromium once per
+machine. Run `npm run qa` and look at `qa/index.html` yourself (phone width first) before a build goes to
+the owner or into a PR. `qa/` is gitignored — never commit screenshots.
 
 Branch names: `feat/`, `fix/`, `docs/`, `chore/` + short kebab-case description.
 Never use agent-branded prefixes (`claude/`, `codex/`, `agent:`).

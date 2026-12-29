@@ -204,3 +204,33 @@ Added §7.17.1–§7.17.10 (design system first; photo-led default; equal-card c
 photo policy; one fact one place; compact mobile tokens; forms/native controls/viewport; copy;
 asset intake; pre-flight gate), amended §0.5.2, §4.1, §4.2, §7.6b, §7.16, §10, §16, §17, and logged
 INCIDENTS #19–#26.
+
+---
+
+## 11. Pre-flight tooling — reference direction + `npm run qa` / `npm run lighthouse`
+
+**Status: implemented in `starter/` v1.1.0 (PR branch `starter/qa-motion-tooling`); rules text not bumped.**
+
+**Why:** the expensive part of George Boat Rental / Poseidon was design-direction back-and-forth and manual
+phone checks. The starter now ships the loop as one command each:
+
+- `docs/REFERENCES.md` + `docs/reference-sheet.html` — direction step before section code: 2–3 lenses on the
+  free galleries (SiteInspire, Land-book, Refero, Godly, One Page Love, Awwwards, Httpster), 6–8 shortlist,
+  one-line "what to take" each, owner picks 2, outcome goes into `DESIGN-SYSTEM.md`. Systems, not pixels.
+- `npm run qa` (Playwright + axe-core) — every built page at 390 / 768 / 1440, full-page screenshots +
+  contact sheet `qa/index.html`, horizontal overflow with offending elements, console/page errors, 4xx/5xx
+  subresources, axe serious/critical violations. Exit 1 on any failure.
+- `npm run lighthouse` (Lighthouse, reuses Playwright's Chromium) — mobile perf / accessibility /
+  best-practices / SEO on `dist/`; accessibility and SEO fail the gate.
+- Canon scroll-reveal layer is in the starter `Layout.astro` + `global.css` (`html.js` gate, inline tagger
+  after `<main>`, IntersectionObserver `.is-in`, 70 ms per-parent stagger capped 280 ms, reduced-motion and
+  no-JS safe, print visible).
+
+**Proposed for §7.17 pre-flight gate (next rules bump, 1.4.1):** the gate is `npm run build`,
+`npm run check:platform`, `npm run qa`, `npm run lighthouse`, before any screenshot reaches the owner; the
+reference shortlist (+ owner picks 2) precedes `DESIGN-SYSTEM.md`; the reveal layer replaces ad-hoc
+`data-motion` observers. Starter defects found and fixed by the new gate while adding it: body
+`overflow-x: hidden` removed (was masking overflow), `.hero-cursor-glow` 400 px glow pseudo-element widened
+the phone page to 395 px, `buildSrcset` generated 404 `.svg-480w.webp` variants, `#delivery-carousel`
+scrollable region not keyboard focusable, WhatsApp link `text-green-600` failed contrast, "Learn More"
+generic link text failed Lighthouse SEO, `Hero` default alt contained an em dash.

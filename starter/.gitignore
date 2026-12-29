@@ -1,5 +1,9 @@
 # build output
 dist/
+# QA output (screenshots, contact sheet, reports) — regenerate with `npm run qa`
+qa/
+# Playwright browsers installed locally by `npx playwright install chromium`
+.browsers/
 # generated types
 .astro/
 

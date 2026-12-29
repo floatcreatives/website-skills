@@ -26,6 +26,8 @@ const websiteSchema = isHomepage && !isNoindex ? generateWebsiteSchema() : undef
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <!-- js class: gates scroll-reveal CSS so a no-JS visitor sees everything (canon §7.17) -->
+  <script is:inline>document.documentElement.classList.add('js');</script>
   <meta name="theme-color" content={SITE.seo.themeColor} media="(prefers-color-scheme: light)">
   <meta name="theme-color" content={SITE.seo.themeColorDark ?? SITE.seo.themeColor} media="(prefers-color-scheme: dark)">
   <meta name="color-scheme" content="light">
@@ -85,6 +87,43 @@ const websiteSchema = isHomepage && !isNoindex ? generateWebsiteSchema() : undef
   <main id="main-content">
     <slot />
   </main>
+
+  <!-- Scroll reveal (canon §7.17): tags headings, paragraphs and cards once, then one
+       IntersectionObserver adds .is-in. Inline + right after <main> so tagging happens
+       before first paint (a bundled module runs too late and flashes). -->
+  <script is:inline>
+    (() => {
+      const main = document.getElementById('main-content');
+      if (!main || !('IntersectionObserver' in window)) return;
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      const SELECTORS = [
+        'h1', 'h2', 'h3', 'h4',
+        '[data-motion]', '[data-animate]',
+        'section p', '.grid > *', 'figure', 'ul.steps > li'
+      ].join(',');
+      const SKIP = 'template, [hidden], [data-slider-track], #mobile-menu, [data-no-reveal]';
+      const counts = new Map();
+      for (const el of main.querySelectorAll(SELECTORS)) {
+        if (el.closest('[data-reveal]')) continue;
+        if (el.closest(SKIP)) continue;
+        const pos = getComputedStyle(el).position;
+        if (pos === 'fixed' || pos === 'sticky') continue;
+        if (el.getClientRects().length === 0) continue;
+        const parent = el.parentElement || main;
+        const n = counts.get(parent) || 0;
+        counts.set(parent, n + 1);
+        const delay = el.style.getPropertyValue('--motion-delay') || Math.min(n * 70, 280) + 'ms';
+        el.style.setProperty('--reveal-delay', delay);
+        el.setAttribute('data-reveal', '');
+      }
+      const io = new IntersectionObserver((entries) => {
+        for (const e of entries) {
+          if (e.isIntersecting) { e.target.classList.add('is-in'); io.unobserve(e.target); }
+        }
+      }, { rootMargin: '0px 0px -6% 0px', threshold: 0.08 });
+      main.querySelectorAll('[data-reveal]').forEach((el) => io.observe(el));
+    })();
+  </script>
   
   <!-- Back to Top Button -->
   <button id="back-to-top" class="back-to-top" aria-label="Back to top">
@@ -92,21 +131,6 @@ const websiteSchema = isHomepage && !isNoindex ? generateWebsiteSchema() : undef
   </button>
 
   <script>
-    function observeMotions() {
-      const observer = new IntersectionObserver((entries) => {
-        entries.forEach(entry => {
-          if (entry.isIntersecting) {
-            const delay = entry.target.getAttribute('data-motion-delay');
-            if (delay) {
-              entry.target.style.setProperty('--motion-delay', delay + 'ms');
-            }
-            entry.target.classList.add('visible');
-          }
-        });
-      }, { threshold: 0.1 });
-      document.querySelectorAll('[data-motion], [data-animate]').forEach(el => observer.observe(el));
-    }
-
     // Smooth scroll for anchor links (accounting for fixed header)
     function initSmoothAnchors() {
       document.querySelectorAll('a[href^="#"]').forEach(anchor => {
@@ -208,7 +232,6 @@ const websiteSchema = isHomepage && !isNoindex ? generateWebsiteSchema() : undef
     }
 
     document.addEventListener('DOMContentLoaded', () => {
-      observeMotions();
       initSmoothAnchors();
       initParallax();
       initScrollUI();
