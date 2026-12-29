@@ -1,0 +1,69 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Reference sheet · replace the project name</title>
+<!--
+  Float reference contact sheet — copy into <project>/mockups/refs/index.html (or any
+  project folder), save screenshots next to it, and fill REFS below.
+  Open in a browser; screenshot it for the owner. They pick 2 + one sentence each.
+  Keep it to 6–8 entries. "take" says WHAT we take, never "copy this site".
+-->
+<style>
+  :root { --ink: #111; --muted: #666; --line: #e2e2e2; --bg: #fff; --tint: #f6f6f4; --accent: #0b5d7a; }
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 32px clamp(16px, 4vw, 48px); background: var(--bg); color: var(--ink);
+         font: 14px/1.45 system-ui, -apple-system, 'Segoe UI', sans-serif; }
+  header { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; flex-wrap: wrap;
+           border-bottom: 2px solid var(--ink); padding-bottom: 12px; margin-bottom: 24px; }
+  h1 { font-size: 22px; margin: 0; letter-spacing: -0.01em; }
+  header p { margin: 0; color: var(--muted); max-width: 62ch; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 20px; }
+  figure { margin: 0; border: 1px solid var(--line); background: var(--tint); display: flex; flex-direction: column; }
+  .shot { aspect-ratio: 4 / 5; overflow: hidden; background: #ddd; }
+  .shot img { width: 100%; height: 100%; object-fit: cover; object-position: top; display: block; }
+  figcaption { padding: 10px 12px 12px; background: #fff; border-top: 1px solid var(--line); }
+  .num { display: inline-block; font: 600 12px/1 ui-monospace, monospace; background: var(--ink); color: #fff; padding: 4px 6px; margin-right: 6px; }
+  .name { font-weight: 600; } .src { color: var(--muted); font-size: 12px; }
+  .take { margin: 6px 0 0; }
+  .take b { color: var(--accent); font-weight: 600; }
+  footer { margin-top: 28px; padding-top: 12px; border-top: 1px solid var(--line); color: var(--muted); font-size: 13px; }
+</style>
+
+<header>
+  <div>
+    <h1>Reference sheet · <span id="project">PROJECT</span></h1>
+    <p id="brief">BRIEF: one line on the business and what the site must sell.</p>
+  </div>
+  <p><strong>Pick 2.</strong> Write one sentence each: what you like about it.</p>
+</header>
+
+<div class="grid" id="grid"></div>
+
+<footer>Float Creatives · system references, not templates · screenshots in <code>mockups/refs/</code></footer>
+
+<script>
+  // Fill this in. "img" is the screenshot file next to this page. 6–8 entries maximum.
+  const REFS = [
+    // { img: '01-godly-nordic-sailing.png', name: 'Example studio', src: 'godly.website',
+    //   url: 'https://godly.website', take: 'Hero: one full-bleed photo, headline bottom-left, single action.' },
+  ];
+  const project = 'PROJECT NAME';
+  const brief = 'BRIEF: …';
+  document.getElementById('project').textContent = project;
+  document.getElementById('brief').textContent = brief;
+  const grid = document.getElementById('grid');
+  REFS.forEach((r, i) => {
+    const fig = document.createElement('figure');
+    const shot = document.createElement('div'); shot.className = 'shot';
+    const img = document.createElement('img'); img.src = r.img; img.alt = r.name; img.loading = 'lazy';
+    shot.append(img);
+    const cap = document.createElement('figcaption');
+    cap.innerHTML = `<span class="num">${String(i + 1).padStart(2, '0')}</span><span class="name"></span>
+      <span class="src"></span><p class="take"><b>Take:</b> <span class="t"></span></p>`;
+    cap.querySelector('.name').textContent = r.name;
+    cap.querySelector('.src').textContent = r.src + (r.url ? ' · ' + r.url : '');
+    cap.querySelector('.t').textContent = r.take;
+    fig.append(shot, cap);
+    grid.append(fig);
+  });
+  if (!REFS.length) grid.innerHTML = '<p style="color:#666">No references yet. Fill the REFS array at the bottom of this file.</p>';
+</script>

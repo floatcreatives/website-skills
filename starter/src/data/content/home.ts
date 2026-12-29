@@ -144,7 +144,7 @@ export const homeContent: HomeContent = {
     alt: "About us image",
     ctaText: "Our Services",
     ctaLink: "/services",
-    secondaryCtaText: "Learn More",
+    secondaryCtaText: "More about us",
     secondaryCtaLink: "/about",
   },
   features: {

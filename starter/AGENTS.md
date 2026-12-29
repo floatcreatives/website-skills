@@ -93,5 +93,11 @@ When starting a new project from this template, ask the user for the following i
 
 1. Ask all 45 questions above (grouped by section).
 2. After collecting answers, edit every file listed in the "File to edit" column.
-3. Run `npm run build` to verify the site compiles.
-4. Start the dev server with `npm run dev` for the user to preview.
+3. Pick a direction before writing sections: shortlist 6–8 reference sites from the free galleries in
+   `docs/REFERENCES.md`, save screenshots to `mockups/refs/`, fill the contact sheet copied from
+   `docs/reference-sheet.html`, and have the owner pick 2. Take systems (composition, type, rhythm),
+   never markup, copy or brand. Write the outcome into `DESIGN-SYSTEM.md` first.
+4. Run `npm run build` to verify the site compiles.
+5. Run `npm run qa` (after `npm run qa:setup` once) and look at `qa/index.html` at phone width; then
+   `npm run lighthouse`. Fix every failure before showing the owner. Neither command is optional.
+6. Start the dev server with `npm run dev` for the user to preview.

@@ -2,15 +2,48 @@
 
 A production-ready Astro website skeleton for local businesses. Built with Astro, Tailwind CSS v4, and TypeScript. Optimized for SEO, accessibility, and performance.
 
-## Conformance gate
+## Gates
 
 ```bash
 npm run build
 npm run check:platform   # headers, max-image-preview, colour-scheme, hero priority, dimensions, h1, tabindex, budgets
+npm run qa               # every page at 390 / 768 / 1440: full-page screenshots, horizontal overflow,
+                         # console + page errors, axe-core a11y → qa/index.html contact sheet
+npm run lighthouse       # mobile Lighthouse on dist/: perf / accessibility / best-practices / SEO
 ```
 
 `check:platform` asserts what Lighthouse still scores 100: the things that ship broken and silent.
-Rules behind it: `BROCHURE-SITE-RULES.md` §9, §9.7, §18.
+`qa` and `lighthouse` need Chromium once per machine: `npm run qa:setup` (installs Playwright's
+Chromium; no separate Chrome download, Lighthouse reuses the same binary).
+Rules behind the platform gate: `BROCHURE-SITE-RULES.md` §9, §9.7, §18.
+
+`npm run qa` fails (exit 1) on: HTTP != 200, horizontal overflow (`scrollWidth > innerWidth`, with the
+offending elements named), console/page errors, HTTP 4xx/5xx subresources, or axe violations at
+`serious`/`critical` impact. `qa/` is gitignored. Useful env vars: `BASE` (test a running server instead
+of `dist/`), `QA_VIEWPORTS=390,1440`, `QA_PAGES=/about/,/contact/`, `QA_NO_AXE=1`, `QA_MAX_A11Y=moderate`.
+Lighthouse thresholds: `LH_PAGES=/`, `LH_MIN_PERF=0.85 LH_MIN_A11Y=0.95 LH_MIN_BP=0.90 LH_MIN_SEO=0.95`
+(accessibility and SEO fail the gate; performance and best-practices print a warning).
+
+## Design direction before sections
+
+Before writing section code, pick 2–3 reference lenses and a shortlist of 6–8 real sites from the free
+galleries in `../docs/REFERENCES.md`; put screenshots and a one-line "what to take" per reference on
+`docs/reference-sheet.html`, let the owner pick 2, and write the result into `DESIGN-SYSTEM.md`. Take
+systems (composition, type, rhythm), never markup, copy or brand.
+
+## Scroll reveal
+
+The house canon scroll-reveal layer ships in `src/layouts/Layout.astro` + `src/styles/global.css`:
+an inline `<head>` script adds `html.js`, an inline script right after `<main>` tags headings,
+paragraphs, `[data-motion]` / `[data-animate]` elements, `.grid > *` and `figure` with `data-reveal`
+(70 ms per-parent stagger, capped at 280 ms; an existing `--motion-delay` is honoured), and one
+`IntersectionObserver` adds `.is-in` once (opacity + 18 px translate, 600–700 ms). Reduced motion tags
+nothing; no JS stays visible (`html.js` gates the CSS); `@media print` forces visible.
+
+- Add motion to a new component with `data-motion` or `data-motion style="--motion-delay:120ms"`.
+- Opt a block out with `data-no-reveal` (fixed/sticky, hidden, `[data-slider-track]` and `#mobile-menu`
+  descendants are skipped automatically).
+- Keep the tagger inline: a bundled module runs after first paint and the content flashes.
 
 ## Quick Start — Using This Template for a New Project
 
@@ -130,7 +163,7 @@ src/
 - **JSON-LD structured data** — `LocalBusiness`, `WebSite`, `FAQPage`, `ContactPoint`, `ItemList`, `BreadcrumbList` schemas auto-generated from config
 - **Self-hosted fonts** — No Google Fonts request chain; Manrope variable with Latin + Greek subsets
 - **Responsive images** — `srcset`/`sizes` with WebP for all display contexts
-- **Scroll animations** — IntersectionObserver-based with staggered delays
+- **Scroll animations** — canon scroll-reveal layer (IntersectionObserver, staggered, `html.js` gated, reduced-motion and no-JS safe; see Scroll reveal above)
 - **Production-ready SEO** — Open Graph, Twitter Cards, canonical, hreflang, robots, Google verification
 - **PWA-ready** — Manifest, favicons, apple-touch-icon
 - **Accessible** — Skip-to-content link, ARIA labels, semantic HTML

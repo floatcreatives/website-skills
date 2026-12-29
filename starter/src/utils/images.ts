@@ -3,6 +3,8 @@
  * Responsive variants live in /images/responsive/{basename}-{width}w.webp
  */
 export function buildSrcset(src: string, widths: number[] = [480, 768, 1080, 1536]): string {
+  // Only raster photos get responsive WebP variants (see scripts/); SVG/placeholder art needs no srcset.
+  if (!/\.(webp|jpe?g|png)$/i.test(src)) return '';
   const base = src.replace(/^\/images\//, '').replace(/\.webp$/, '');
   // Encode spaces for valid URLs (filenames contain spaces)
   const encodedBase = base.replace(/ /g, '%20');

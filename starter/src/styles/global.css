@@ -99,49 +99,30 @@ h1, h2, h3 {
 
 @layer base {
   html { scroll-behavior: smooth; }
-  body { overflow-x: hidden; padding-top: 4rem; }
+  body { padding-top: 4rem; }
   @media (min-width: 1024px) { body { padding-top: 5rem; } }
   * { font-family: 'Manrope', sans-serif; }
-
-  [data-motion] {
-    opacity: 0;
-    transform: translateY(30px);
-    will-change: transform, opacity;
-    transition: opacity 0.5s ease-out, transform 0.5s ease-out, box-shadow 0.5s ease-out;
-    transition-delay: var(--motion-delay, 0ms);
-  }
-  [data-motion].visible { opacity: 1; transform: translateY(0); }
-  [data-animate] {
-    opacity: 0;
-    transform: translateY(16px);
-    will-change: transform, opacity;
-    transition: opacity 0.4s ease-out, transform 0.4s ease-out;
-    transition-delay: var(--motion-delay, 0ms);
-  }
-  [data-animate].visible { opacity: 1; transform: translateY(0); }
-  #mobile-menu [data-motion],
-  #mobile-menu [data-animate] {
-    opacity: 1 !important;
-    transform: none !important;
-    filter: none !important;
-  }
 }
 
-@media (min-width: 769px) {
-  [data-motion] {
-    transform: translateY(40px) scale(0.95);
-    filter: blur(10px);
-    transition: opacity 0.7s ease-out, transform 0.7s ease-out, filter 0.7s ease-out, box-shadow 0.5s ease-out;
-    transition-delay: var(--motion-delay, 0ms);
+/* Scroll reveal, gated on html.js (canon §7.17). No JS or reduced motion: everything stays visible.
+   Elements are tagged and observed by the inline script in Layout.astro, right after </main>. */
+@media (prefers-reduced-motion: no-preference) {
+  .js main [data-reveal] {
+    opacity: 0;
+    transform: translateY(18px);
+    transition:
+      opacity 600ms cubic-bezier(0.22, 1, 0.36, 1) var(--reveal-delay, 0ms),
+      transform 700ms cubic-bezier(0.22, 1, 0.36, 1) var(--reveal-delay, 0ms);
   }
-  [data-motion].visible { transform: translateY(0) scale(1); filter: blur(0); }
-  [data-animate] {
-    transform: translateY(20px);
-    filter: blur(10px);
-    transition: opacity 0.6s ease-out, transform 0.6s ease-out, filter 0.6s ease-out;
-    transition-delay: var(--motion-delay, 0ms);
-  }
-  [data-animate].visible { transform: translateY(0); filter: blur(0); }
+  .js main [data-reveal].is-in { opacity: 1; transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .js main [data-reveal] { opacity: 1 !important; transform: none !important; }
+}
+
+@media print {
+  .js main [data-reveal] { opacity: 1 !important; transform: none !important; }
 }
 
 @layer components {
@@ -345,6 +326,10 @@ h1, h2, h3 {
     transform: scale(0);
     animation: ripple-effect 0.6s ease-out forwards;
     pointer-events: none;
+  }
+
+  .hero-cursor-glow {
+    overflow: clip; /* the 400px pointer-follow glow pseudo-element otherwise widens the page on phones */
   }
 
   .hero-cursor-glow::after {
