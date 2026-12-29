@@ -16,10 +16,14 @@
 
 ## 0. What this file is
 
-> **VERSION: 1.4.0** — bump this number with every change to these rules, and bump the local
+> **VERSION: 1.4.1** — bump this number with every change to these rules, and bump the local
 > agent skill `float-website-skills` (`version:` in its frontmatter) to the same number in the same
-> change. One name, one version: `float-website-skills` v1.4.0 == `BROCHURE-SITE-RULES.md`
-> 1.4.0. The root `VERSION` file carries the same string.
+> change. One name, one version: `float-website-skills` v1.4.1 == `BROCHURE-SITE-RULES.md`
+> 1.4.1. The root `VERSION` file carries the same string.
+
+> **1.4.1 adds:** Phase A.7 reference direction (automatic, no owner prompt needed), §7.17.11 QA
+> tooling shipped in the starter (`npm run qa`, `npm run lighthouse`), and the starter's canon
+> scroll-reveal layer as the default motion layer.
 
 A portable contract for building **static brochure websites** (Astro + Tailwind CSS v4).
 Target projects: local businesses, restaurants, clinics, shops, villas, studios,
@@ -255,6 +259,47 @@ the build is a template and the owner will say so.
   Y". If they are not in `RESEARCH.md`, the build has no thesis.
 
 ---
+
+### Phase A.7 — Reference direction (automatic; the owner never has to ask for it)
+
+A.6 decides what the page *is*. This step shows the owner **what it looks like before any section is
+written**. Run it on every new project; do not wait to be asked for references, and do not ask the owner
+to go hunting for inspiration. Time-box: 15 minutes of agent browsing.
+
+1. **Pick 2–3 lenses** from the brief (business type + A.6's anchor and signature move). Examples: boat
+   rental → SiteInspire *Unusual Layout* + *Photography*, Land-book *Sections* (gallery, booking);
+   restaurant → SiteInspire *Typographic* + One Page Love.
+2. **Shortlist 6–8 real sites** from the free galleries — [SiteInspire](https://www.siteinspire.com/websites),
+   [Land-book](https://land-book.com) (Sections library), [Refero](https://refero.design/sites),
+   [Godly](https://godly.website), [One Page Love](https://onepagelove.com),
+   [Awwwards](https://www.awwwards.com/websites/) (sparingly — showreel, too heavy for local business),
+   [Httpster](https://www.httpster.co) (open by hand; it may block automated browsers). Full guide:
+   `docs/REFERENCES.md`.
+3. **Screenshot each** (full page + the one section that matters) into `mockups/refs/`, numbered
+   `01-<gallery>-<slug>.png`.
+4. **Fill the contact sheet** — copy `docs/reference-sheet.html` into `mockups/refs/index.html`, and give
+   every entry a one-line **"what to take"** (composition, type pairing, section rhythm, motion) — never
+   "copy this site". Send the owner the single page/link and ask for **two picks + one sentence each**.
+5. **Turn the picks into direction** in `RESEARCH.md` (A.6 table updated) and `DESIGN-SYSTEM.md`: palette
+   roles, type pairing, layout rules, motion, naming which reference each choice came from.
+6. **Prove the smallest thing first:** hero + one mobile screen built from the starter, screenshotted at
+   390 and 1440, before the rest of the site exists.
+
+**Rules**
+
+- Take **systems, not pixels** — composition, spacing rhythm, type scale, section order, how a gallery
+  behaves. Never copy another site's markup, brand, images, logos or copy; real client photography always
+  wins.
+- A SaaS landing page (dashboards, pricing toggles, gradient mesh heroes) is the wrong reference for a
+  tourism brochure site and is the fastest route to the "looks like AI" verdict.
+- The galleries are for the **start** of a site. Once the direction is locked, A.6 + §7.17 + the design
+  system decide the rest; no more reference-hunting rounds.
+- `abi/screenshot-to-code` (MIT) may be used **only after direction lock** to draft a section from a chosen
+  mockup. Its output is a draft: port into starter Astro components, rewrite all copy as client copy, swap
+  every image to client photos, then `npm run qa` against the mockup at 390 and 1440.
+
+---
+
 ### Phase B — Business facts
 - Phone (display + raw), email, WhatsApp number
 - Full street address (street, locality, region, postal, country)
@@ -1371,7 +1416,33 @@ At 390 and 1440, screenshot every page/state and fix before showing:
 9. Copy grep: em dash, Title Case headings, banned phrase list; English only; no negative inventory;
    no unaffiliated names.
 10. Numbers/units consistent (hp only); meta rows evenly distributed.
-11. `npm run build` + `check:platform` + link gates green; every route 200.
+11. `npm run build` + `check:platform` + `npm run qa` + `npm run lighthouse` green; every route 200.
+    (`npm run qa` covers 390/768/1440 screenshots, horizontal overflow, console errors and axe; §7.17.11.)
+    Read `qa/index.html` at phone width first — it is the contact sheet of this build.
+
+#### 7.17.11 QA tooling — default in the starter (gate)
+
+`starter/` v1.1.0+ ships both gates. Run them on **every** build before a screenshot reaches the owner; no
+setup question, no manual page-by-page checking.
+
+| Command | What it does | Fails the gate on |
+|---|---|---|
+| `npm run build` | Astro static build into `dist/` | any error |
+| `npm run check:platform` | headers, `max-image-preview`, colour-scheme, hero priority, dimensions, `h1`, `tabindex`, budgets | any finding |
+| `npm run qa` | Playwright + axe-core. Every built page auto-discovered, visited at **390 / 768 / 1440**; full-page screenshots and a contact sheet at `qa/index.html`; horizontal overflow (`scrollWidth > innerWidth`, names the offending elements); console/page errors; 4xx/5xx subresources; axe at `serious`/`critical` | any of those (exit 1) |
+| `npm run lighthouse` | mobile Lighthouse on `dist/` (reuses Playwright's Chromium; no second browser) | accessibility < 95, SEO < 95 (performance < 85 and best-practices < 90 warn) |
+
+- One-time per machine: `npm run qa:setup` (installs Playwright's Chromium). `qa/` is gitignored — never
+  commit screenshots.
+- Useful knobs: `npm run qa` → `BASE` (test a running server), `QA_VIEWPORTS`, `QA_PAGES`,
+  `QA_NO_AXE=1`, `QA_MAX_A11Y`; `npm run lighthouse` → `LH_PAGES`, `LH_MIN_PERF/A11Y/BP/SEO`.
+- **Motion is the starter's scroll-reveal layer.** `Layout.astro` + `global.css` carry the canon reveal
+  (inline `html.js` gate, inline tagger after `<main>`, one IntersectionObserver adds `.is-in`, 70 ms
+  per-parent stagger capped 280 ms, reduced-motion and no-JS safe, print visible). Add `data-motion` /
+  `data-motion style="--motion-delay:120ms"` to reveal a block; `data-no-reveal` opts out. Do not add a
+  motion library (no Motion/Framer/AOS/GSAP) — new components use this layer.
+- A gate that fails is fixed, not waived; a waiver goes in `POST-SETUP.md` with its reason and does not
+  cover overflow, console errors or serious/critical a11y.
 
 ---
 
@@ -1642,8 +1713,8 @@ POST-SETUP.md (§12) so the human knows what's still pending.
    `fetchpriority="high"` with no `loading="lazy"`.
 10. Every placeholder, waiver and unverified fact is listed in `POST-SETUP.md` — the count in the audit
     commands above matches the entries.
-11. The §7.17.10 pre-flight gate has been run at 390 and 1440, with screenshots checked, before any
-    version is shown to the client.
+11. The §7.17.10 pre-flight gate has been run at 390 and 1440, with screenshots checked, and
+    `npm run qa` + `npm run lighthouse` are green (§7.17.11), before any version is shown to the client.
 
 A section is "done" when 1–11 hold for it, not when it looks right in one browser window.
 

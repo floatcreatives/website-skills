@@ -209,7 +209,7 @@ INCIDENTS #19–#26.
 
 ## 11. Pre-flight tooling — reference direction + `npm run qa` / `npm run lighthouse`
 
-**Status: implemented in `starter/` v1.1.0 (PR branch `starter/qa-motion-tooling`); rules text not bumped.**
+**Status: landed in rules v1.4.1** (starter v1.1.0 merged in PR #10; rules text landed via the 1.4.1 PR).
 
 **Why:** the expensive part of George Boat Rental / Poseidon was design-direction back-and-forth and manual
 phone checks. The starter now ships the loop as one command each:
