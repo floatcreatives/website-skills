@@ -15,7 +15,7 @@ npm run lighthouse       # mobile Lighthouse on dist/: perf / accessibility / be
 `check:platform` asserts what Lighthouse still scores 100: the things that ship broken and silent.
 `qa` and `lighthouse` need Chromium once per machine: `npm run qa:setup` (installs Playwright's
 Chromium; no separate Chrome download, Lighthouse reuses the same binary).
-Rules behind the platform gate: `BROCHURE-SITE-RULES.md` §9, §9.7, §18.
+Rules behind the platform gate: `BROCHURE-SITE-RULES.md` §9, §9.7, §18. QA tooling contract: §7.17.11.
 
 `npm run qa` fails (exit 1) on: HTTP != 200, horizontal overflow (`scrollWidth > innerWidth`, with the
 offending elements named), console/page errors, HTTP 4xx/5xx subresources, or axe violations at
